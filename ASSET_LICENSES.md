@@ -58,7 +58,9 @@ Based on Copernicus GLO-30 (2011–2015 acquisition), provider removes forest an
 
 Nine photographs by **Artem Svetlov / Svetlov Artem**, via Wikimedia Commons and Panoramio, **CC BY 3.0** (https://creativecommons.org/licenses/by/3.0/). Original source links, hashes, photographer and date uncertainty are listed in `data/processed/evidence/photographs.json`. Licensed 1280 px reference copies in `public/assets/references/` are unaltered and credited beside each photograph in the atlas. Publication by 2013-12-03 is not a verified capture date. Original 3D interpretations of the western civic entrance, green-roof pavilion and ventilation enclosure are approximate.
 
-PastVu: public displayed previews were viewed for research only. Community metadata is retained with source links; no preview/original pixels are included. No authorization or protected-original downloads were used.
+The [photo reference index](reports/photo-references-2026-12-28.csv) also credits six photographs of Shkolnaya Street by **Roman Balabin** taken on 29 April 2019. Wikimedia Commons files 6302, 6310, 6317, 6322, 6330 and 6334 in the “Troitsk, Moscow 2019” series are licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The index links to each file page. The separate open archive contains unaltered copies.
+
+PastVu public previews were viewed for research only. The repository and open archive contain linked community metadata. Images remain with the rights holders. No protected-original downloads were used.
 
 ## Additional open footprint
 
