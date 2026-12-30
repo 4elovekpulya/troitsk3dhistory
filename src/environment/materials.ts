@@ -239,9 +239,10 @@ class PaintedTiles {
   private cache=new Map<string,HTMLCanvasElement>();
   constructor(private limit:number){}
   get(key:string){
-    const tile=this.cache.get(key);
-    if(tile){this.cache.delete(key);this.cache.set(key,tile);}
-    return tile;
+    const tile=this.cache.get(key);this.cache.delete(key);
+    // A phone empties a picture once it is on the graphics card: such a one is painted again.
+    if(!tile||tile.width<2)return undefined;
+    this.cache.set(key,tile);return tile;
   }
   save(key:string,tile:HTMLCanvasElement){
     if(!tile?.getContext)return;

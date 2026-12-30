@@ -1,0 +1,169 @@
+{
+ "date": "2026-12-30",
+ "site": "http://127.0.0.1:4331/troitsk3dhistory/",
+ "browser": "Chrome 159.0.8154.113",
+ "screen": "390 × 760 and 760 × 340, three dots a point, touches",
+ "note": "Chrome plays the phone. No real phone has been tried.",
+ "results": [
+  {
+   "name": "opens for fingers, with a picture that a phone can fill",
+   "ok": true,
+   "seen": {
+    "seconds": 14.6,
+    "megabytes": 48.5,
+    "dots": 798720,
+    "shadows": false,
+    "metres": 220,
+    "textures": 279
+   }
+  },
+  {
+   "name": "only the years, the street, the joystick, the ways of moving and the menu are on the screen",
+   "ok": true
+  },
+  {
+   "name": "the joystick pushed forward runs",
+   "ok": true,
+   "seen": {
+    "speed": 7
+   }
+  },
+  {
+   "name": "pushed half as far it walks",
+   "ok": true,
+   "seen": {
+    "speed": 3.3
+   }
+  },
+  {
+   "name": "pushed to the side it turns on the spot",
+   "ok": true,
+   "seen": {
+    "turned": 1.29
+   }
+  },
+  {
+   "name": "another finger looks around without stopping the run",
+   "ok": true,
+   "seen": {
+    "turned": -0.53,
+    "speed": 6.9
+   }
+  },
+  {
+   "name": "letting go stops",
+   "ok": true
+  },
+  {
+   "name": "the bicycle rides",
+   "ok": true,
+   "seen": {
+    "speed": 21
+   }
+  },
+  {
+   "name": "the flight takes its height by itself and keeps it",
+   "ok": true,
+   "seen": {
+    "speed": 28,
+    "height": 47
+   }
+  },
+  {
+   "name": "choosing the bicycle in the air lands first",
+   "ok": true
+  },
+  {
+   "name": "and on foot again",
+   "ok": true
+  },
+  {
+   "name": "a touch opens 1985 in the same place",
+   "ok": true,
+   "seen": {
+    "seconds": 2
+   }
+  },
+  {
+   "name": "a touch opens 2005 in the same place",
+   "ok": true,
+   "seen": {
+    "seconds": 2.1
+   }
+  },
+  {
+   "name": "a touch opens 2025 in the same place",
+   "ok": true,
+   "seen": {
+    "seconds": 2.8
+   }
+  },
+  {
+   "name": "no picture was lost on the way through the years",
+   "ok": true
+  },
+  {
+   "name": "the menu opens the map over the whole screen",
+   "ok": true
+  },
+  {
+   "name": "a touch of the map leads there",
+   "ok": true,
+   "seen": {
+    "metres": 1117
+   }
+  },
+  {
+   "name": "«Время и погода» opens and fits",
+   "ok": true
+  },
+  {
+   "name": "«Добавить фото» opens and fits",
+   "ok": true
+  },
+  {
+   "name": "«Настройки» opens and fits",
+   "ok": true
+  },
+  {
+   "name": "«О проекте» opens and fits",
+   "ok": true
+  },
+  {
+   "name": "the card of a house opens",
+   "ok": true
+  },
+  {
+   "name": "turned on its side everything finds its place",
+   "ok": true,
+   "seen": {
+    "wide": 2.24
+   }
+  },
+  {
+   "name": "nothing is wrong on the graphics card",
+   "ok": true
+  },
+  {
+   "name": "the city comes back after the graphics card was taken away",
+   "ok": true,
+   "seen": {
+    "black": 0
+   }
+  },
+  {
+   "name": "with a mouse the page is as before",
+   "ok": true,
+   "seen": {
+    "joystick": false,
+    "map": true,
+    "metres": 500,
+    "shadows": true
+   }
+  },
+  {
+   "name": "no errors in the browser",
+   "ok": true
+  }
+ ]
+}

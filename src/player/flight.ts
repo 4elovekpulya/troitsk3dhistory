@@ -2,16 +2,19 @@ import {damp,clamp} from '../world/math';
 import type {CollisionWorld} from './collision';
 import type {Point} from '../world/types';
 
-export const flightConfig={speed:28,boost:42,maxAltitude:150,crouch:.18,takeoff:.85};
+export const flightConfig={speed:28,boost:42,maxAltitude:150,climb:11,crouch:.18,takeoff:.85};
 export type FlightMode='ground'|'takeoff'|'flying'|'landing';
 /** Flight physics is independent of the avatar rig and camera renderer. */
 export class Flight {
  mode:FlightMode='ground';time=0;speed=0;blend=0;
- private vx=0;private vy=0;private vz=0;private launchY=0;private landing?:Point;
+ private vx=0;private vy=0;private vz=0;private launchY=0;private landing?:Point;private stopped=false;
+ /** Metres above the ground that keep themselves, for a joystick that knows only ahead and aside.
+  * Without this one flies where one looks. */
+ cruise?:number;
  constructor(private collision:CollisionWorld,private heightAt:(x:number,z:number,y?:number)=>number){}
  get active(){return this.mode!=='ground';}
  get crouch(){return this.mode==='takeoff'&&this.time<flightConfig.crouch?Math.sin(this.time/flightConfig.crouch*Math.PI)*.16:0;}
- start(y:number){this.mode='takeoff';this.time=0;this.launchY=y;this.vx=this.vy=this.vz=this.speed=this.blend=0;}
+ start(y:number){this.stopped=false;this.mode='takeoff';this.time=0;this.launchY=y;this.vx=this.vy=this.vz=this.speed=this.blend=0;}
  land(position:Point){this.landing=this.collision.safePosition(position);this.mode='landing';this.time=0;}
  reset(){this.mode='ground';this.time=0;this.vx=this.vy=this.vz=this.speed=this.blend=0;}
  update(dt:number,p:{x:number;y:number;z:number},m:{x:number;z:number;running:boolean},yaw:number,pitch:number,enabled=true){
@@ -31,10 +34,11 @@ export class Flight {
    ty=d<1?-Math.min(12,Math.max(1,(p.y-this.heightAt(...target))*3)):0;
    this.blend=d<1?clamp((p.y-this.heightAt(...target))/4,0,1):1;
   }else{
-   const length=Math.max(1,Math.hypot(m.x,m.z)),speed=m.running?flightConfig.boost:flightConfig.speed;
-   tx=(Math.sin(yaw)*Math.cos(pitch)*m.z+Math.cos(yaw)*m.x)*speed/length;
-   ty=-Math.sin(pitch)*m.z*speed/length;
-   tz=(Math.cos(yaw)*Math.cos(pitch)*m.z-Math.sin(yaw)*m.x)*speed/length;this.blend=1;
+   const length=Math.max(1,Math.hypot(m.x,m.z)),speed=m.running?flightConfig.boost:flightConfig.speed,level=this.cruise!==undefined,ahead=level?1:Math.cos(pitch);
+   tx=(Math.sin(yaw)*ahead*m.z+Math.cos(yaw)*m.x)*speed/length;
+   // Over a house that stands in the way, or back to the usual height.
+   ty=level?this.stopped?flightConfig.climb:clamp((this.heightAt(p.x,p.z,p.y)+this.cruise!-p.y)*.9,-flightConfig.climb,flightConfig.climb):-Math.sin(pitch)*m.z*speed/length;
+   tz=(Math.cos(yaw)*ahead*m.z-Math.sin(yaw)*m.x)*speed/length;this.blend=1;
   }
   this.vx=damp(this.vx,tx,7,dt);this.vy=damp(this.vy,ty,7,dt);this.vz=damp(this.vz,tz,7,dt);
   const old=[p.x,p.y,p.z];const next=this.collision.moveAir([p.x,p.y,p.z],[this.vx*dt,this.vy*dt,this.vz*dt],.32,1.75);
@@ -42,5 +46,6 @@ export class Flight {
   p.y=clamp(next[1],floor,Math.max(floor,this.launchY)+flightConfig.maxAltitude);
   if(this.mode==='landing'&&Math.hypot(p.x-this.landing![0],p.z-this.landing![1])<1&&p.y<=floor+.04){p.y=floor;this.reset();}
   this.speed=Math.hypot(p.x-old[0],p.y-old[1],p.z-old[2])/Math.max(dt,.001);
+  const wanted=Math.hypot(this.vx,this.vz);this.stopped=wanted>2&&Math.hypot(p.x-old[0],p.z-old[2])<wanted*dt*.4;
  }
 }

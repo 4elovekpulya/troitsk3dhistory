@@ -132,6 +132,16 @@ node scripts/validation/vr.mjs http://127.0.0.1:4173/ --one-pass
 
 The check puts a headset made of JavaScript (`scripts/validation/headset.js`) into Chrome: menu, jump, walking, turning, change of year, night, map, leaving, the picture of both eyes, and that both pages load the same city. `--one-pass` draws both eyes at once as a Quest does, on the processor and slowly. Set `SHOTS` to a folder to keep pictures. Serve `dist/` from a subfolder, as GitHub Pages does: at the root of a server a path that leaves the site goes unnoticed. It cannot tell how fast or how comfortable a real headset is. In development the page is at `/vr/` of the dev server; a headset needs HTTPS or `localhost`.
 
+### The page on a phone
+
+A phone opens the same page; `src/phone/` holds the joystick, the menu and what is made lighter. A finger instead of a mouse decides. On a computer add `?phone` to the address to see it, on a touch screen `?desktop` to leave it.
+
+```bash
+node scripts/validation/phone.mjs http://127.0.0.1:4173/ --out reports/phone-browser.json
+```
+
+Chrome plays the phone with real touches: joystick, a second finger, bicycle, flight, the years, the menu, the map, turning the screen, a lost graphics card, and that a computer still gets the ordinary page. Set `SHOTS` to a folder to keep pictures. It cannot tell how fast, how warm or how short of memory a real phone is.
+
 ## GitHub Pages
 
 The included `.github/workflows/pages.yml` runs tests and builds, then deploys `dist/` via GitHub Pages on pushes to main or manual dispatch. Actions are pinned to the revisions in the [official Vite deployment guide](https://vite.dev/guide/static-deploy.html#github-pages), checked 2026-11-27. Enable **Settings → Pages → Source → GitHub Actions** in the eventual repository. No remote repository or public deployment was created during local implementation.

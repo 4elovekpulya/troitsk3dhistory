@@ -77,3 +77,13 @@
 - Sky, rain and lamp halos are placed with the matrix of each eye. Before, they were stretched over the screen, which only works for one.
 - While the year changes, a curtain hides the city, because a picture that lags behind the head makes people sick. The headset goes on drawing the curtain, the sign and the hands.
 - The view distance follows the measured frame rate between 160 m and the chosen distance. It was made for headsets nobody here could try.
+
+## 2026-12-30 The page on a phone
+
+- A phone opens the same address and the same page. A second address would have to be known and shared, and would fall behind. What differs is in `src/phone/` and in the few values that `main.ts` passes on.
+- A phone is recognised by its finger (`pointer: coarse`), not by its name or the width of the window: a narrow window on a computer still has a mouse, a tablet has none. `?phone` and `?desktop` decide otherwise.
+- One joystick, as the owner asked: forward moves, aside turns, farther is faster. A finger on the picture may look around, but nobody has to. Flight keeps its own height, because one joystick has no third direction.
+- The number of drawn dots is limited, not the ratio of the screen. Phones differ from 2 to 4 dots per point, and the graphics card pays for the dots.
+- Large pictures go to the graphics card at 512 dots and painted canvases are emptied afterwards. iPhones close a page that takes too much memory, without a message. When the card loses its memory, the city is painted again; `PaintedTiles` therefore takes an emptied canvas for a missing one.
+- The other years are not fetched ahead: that would spend the visitor's traffic and memory on something they may never open.
+- The haze comes nearer below about 26 frames a second, as in the headset, but only down to 130 m.

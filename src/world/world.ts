@@ -81,6 +81,9 @@ export class World {
   fleetPlacements:VehiclePlacement[]=[];
   fleetStats={vehicles:0,models:0,source:'procedural fallback'};
   research=false;
+  /** How much is built before a year or a place is shown, how much stays behind the walker and how much
+   * is fetched ahead, in metres. A phone has room for less, and its owner may pay for every megabyte. */
+  near=NEAR;keep=KEEP;ahead=AHEAD;
   /** Changes whenever a sector comes or goes. */
   version=0;
   /** Called once for every material of the city before it is first drawn. */
@@ -130,7 +133,7 @@ export class World {
     this.year=year;this.era=era;
     if(!await steadily(this.preparing(year),.05,.09,'Прокладываем дороги и тротуары…'))return false;
     if(!await steadily(this.settling(year,settings.vegetation,era.layout),.09,.15,'Соединяем дороги и тротуары…'))return false;
-    await this.arrive(at,Math.min(NEAR,settings.renderDistance),onProgress,signal,.15);
+    await this.arrive(at,Math.min(this.near,settings.renderDistance),onProgress,signal,.15);
     this.switchMs=performance.now()-start;
     return !signal?.aborted;
   }
@@ -265,14 +268,14 @@ export class World {
     for(const u of this.units.values()){
       const d=rectDistance(u.reach,x,z);
       if(d<near){if(u.state==='away')wanted.push([d,u]);}
-      else if(d>near+KEEP&&u.state!=='away')this.leave(u);
-      if(u.state==='away'&&d<near+AHEAD)ahead.push([d,u]);
+      else if(d>near+this.keep&&u.state!=='away')this.leave(u);
+      if(u.state==='away'&&d<near+this.ahead)ahead.push([d,u]);
     }
     // The nearest first: they decide when the walk can begin.
     this.wanted=ahead.sort((a,b)=>b[0]-a[0]).map(w=>w[1]);
     this.queue=wanted.sort((a,b)=>a[0]-b[0]).map(w=>w[1]);
     for(const u of this.shown)this.thin(u);
-    const far=(key:string,more:number)=>rectDistance(sectorRect(key),x,z)>near+KEEP+more*SECTOR;
+    const far=(key:string,more:number)=>rectDistance(sectorRect(key),x,z)>near+this.keep+more*SECTOR;
     for(const key of [...this.ground.paved])if(far(key,1))this.ground.unpave(key);
     // Squares ahead ask for their neighbours as well: those must not be given up only to be fetched again.
     for(const key of [...this.packs.keys()])if(far(key,2))this.packs.delete(key);

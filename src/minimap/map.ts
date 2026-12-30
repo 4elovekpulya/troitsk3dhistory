@@ -80,7 +80,8 @@ export class MapView {
     // In a headset the whole city is as large as a sheet of paper: words would cover it.
     if(full&&!this.fixed) {
       ctx.font=`${10*ratio}px "PT Sans"`;ctx.fillStyle='#f2e3c3';ctx.textAlign='center';
-      for(const [title,p] of [['Октябрьский проспект',[115,580]],['Центральная улица',[650,220]],['Сиреневый · пешеходный',[300,420]],['Площадь у Книжника',[305,5]]] as [string,Point][]){const q=at(p);ctx.fillText(title,...q);}
+      // On a phone the names would lie on top of each other.
+      if(w/ratio>=500)for(const [title,p] of [['Октябрьский проспект',[115,580]],['Центральная улица',[650,220]],['Сиреневый · пешеходный',[300,420]],['Площадь у Книжника',[305,5]]] as [string,Point][]){const q=at(p);ctx.fillText(title,...q);}
       ctx.fillStyle='rgba(18,31,28,.88)';ctx.fillRect(10*ratio,8*ratio,178*ratio,70*ratio);
       [['#7f8d96','Автомобильный проезд'],['#e1cfaa','Пешеходная дорожка'],['#c4a46e','Грунтовая тропинка']].forEach(([color,label],i)=>{
         ctx.strokeStyle=color;ctx.lineWidth=3*ratio;ctx.setLineDash(i===2?[3*ratio,2*ratio]:[]);ctx.beginPath();ctx.moveTo(18*ratio,(23+i*20)*ratio);ctx.lineTo(40*ratio,(23+i*20)*ratio);ctx.stroke();ctx.setLineDash([]);
@@ -160,9 +161,13 @@ export class MapView {
   project(p:Point):Point{return [this.w/2+(p[0]-this.cx)*this.scale,this.h/2-(p[1]-this.cz)*this.scale];}
   /** The place in the city under a point of the picture. */
   placeAt(x:number,y:number):Point{return [this.cx+(x-this.w/2)/this.scale,this.cz-(y-this.h/2)/this.scale];}
+  /** The place in the city under a finger or the mouse. */
+  under(clientX:number,clientY:number):Point{
+    const rect=this.canvas.getBoundingClientRect();
+    return this.placeAt((clientX-rect.left)/rect.width*this.w,(clientY-rect.top)/rect.height*this.h);
+  }
   hit(clientX:number,clientY:number,buildings:Building[]) {
-    const rect=this.canvas.getBoundingClientRect(),x=(clientX-rect.left)/rect.width*this.w,z=(clientY-rect.top)/rect.height*this.h;
-    const p=this.placeAt(x,z);
+    const p=this.under(clientX,clientY);
     return buildings.find(b=>inPolygon(p,b.footprint));
   }
 }
