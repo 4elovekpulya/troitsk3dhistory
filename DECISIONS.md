@@ -87,3 +87,11 @@
 - Large pictures go to the graphics card at 512 dots and painted canvases are emptied afterwards. iPhones close a page that takes too much memory, without a message. When the card loses its memory, the city is painted again; `PaintedTiles` therefore takes an emptied canvas for a missing one.
 - The other years are not fetched ahead: that would spend the visitor's traffic and memory on something they may never open.
 - The haze comes nearer below about 26 frames a second, as in the headset, but only down to 130 m.
+
+## 2026-12-31 Counting visits
+
+- Google Analytics was tried and left out before it was published: its terms ask for a privacy policy, and visitors from the EU would have to be asked for consent. The owner only wants to know how often the site is opened and for how long.
+- The server adds to a number for the day and forgets who asked. It can therefore not say how many different people came. That is the price for having nothing to ask consent for.
+- A visit is told from a reload and from a step between two pages by what the browser itself knows (kind of navigation, referrer), not by a mark that we leave.
+- Time runs only while somebody seems to be there. One tab forgotten overnight would otherwise outweigh a hundred visits.
+- Browsers steered by a program are not counted, so our own checks do not spoil the numbers.

@@ -27,12 +27,15 @@ export function cleanEdits(value){
   return {version:1,edits};
 }
 
+/** Whether a key is the owner's. Without a key on the server nobody is the owner. */
+export const ownerCheck=ownerKey=>key=>!!ownerKey&&typeof key==='string'&&timingSafeEqual(createHash('sha256').update(key).digest(),createHash('sha256').update(ownerKey).digest());
+
 export function mapSuggestionStore(db,{ownerKey,limitPerHour=10}={}){
   db.exec(`CREATE TABLE IF NOT EXISTS map_suggestions (
     sequence INTEGER PRIMARY KEY AUTOINCREMENT,id TEXT UNIQUE NOT NULL,request_id TEXT UNIQUE NOT NULL,created_at TEXT NOT NULL,
     author TEXT NOT NULL,note TEXT NOT NULL,edits INTEGER NOT NULL,bytes INTEGER NOT NULL,sha256 TEXT NOT NULL,data BLOB NOT NULL);`);
   const rates=new Map();
-  const keyOk=key=>!!ownerKey&&typeof key==='string'&&timingSafeEqual(createHash('sha256').update(key).digest(),createHash('sha256').update(ownerKey).digest());
+  const keyOk=ownerCheck(ownerKey);
   const meta=r=>({id:r.id,sequence:r.sequence,createdAt:r.created_at,author:r.author,note:r.note,edits:r.edits,bytes:r.bytes});
   const readBody=req=>new Promise((resolve,reject)=>{let size=0;const chunks=[];req.on('data',c=>{size+=c.length;if(size>MAX_BYTES){reject(new Error('Слишком большое предложение.'));req.destroy();}else chunks.push(c);});req.on('end',()=>resolve(Buffer.concat(chunks).toString('utf8')));req.on('error',reject);});
 

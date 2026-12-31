@@ -15,7 +15,8 @@
     "comments:serve": "node server/comments.mjs",
     "qa:features": "node scripts/validation/features.mjs",
     "photos:export": "node server/export-photos.mjs",
-    "models:review": "node scripts/tools/model-suggestions.mjs"
+    "models:review": "node scripts/tools/model-suggestions.mjs",
+    "visits": "node scripts/tools/visits.mjs"
   },
   "dependencies": {
     "@babylonjs/core": "8.26.0",

@@ -75,3 +75,26 @@ test('map suggestions: anyone submits (idempotent, rate limited), only the owner
     assert.equal((await post({requestId:randomUUID(),edits})).status,429);
   }finally{await new Promise(r=>server.close(r));await rm(dir,{recursive:true,force:true});}
 });
+
+test('visits: sums for a day, nothing about a visitor, only the owner reads them',async()=>{
+  const dir=await mkdtemp(join(tmpdir(),'solnechnaya-visits-')),database=join(dir,'t.sqlite'),origin='http://localhost:5173';let server,url;
+  const start=async()=>{server=createCommentsServer({database,origins:[origin],mapSuggestionsKey:'secret-key'});await new Promise(r=>server.listen(0,'127.0.0.1',r));url=`http://127.0.0.1:${server.address().port}/api/visits`;};
+  const post=(v,site=origin)=>fetch(url,{method:'POST',headers:site?{Origin:site}:{},body:JSON.stringify(v)}),read=key=>fetch(url,{headers:key?{'X-Owner-Key':key}:{}});
+  try{
+    await start();assert.deepEqual((await (await read('secret-key')).json()).visits,[]);
+    const first=await post({page:'phone',opened:true});assert.equal(first.status,204);assert.equal(first.headers.get('set-cookie'),null);
+    for(const v of [{page:'phone',seconds:90},{page:'phone',opened:true},{page:'phone',seconds:30},{page:'vr',opened:true}])assert.equal((await post(v)).status,204);
+    for(const v of [{page:'tv',opened:true},{page:'vr'},{page:'vr',seconds:-5},{page:'vr',seconds:601},{page:'vr',seconds:1.5},{page:'vr',seconds:'9'},null])assert.equal((await post(v)).status,400);
+    assert.equal((await post({page:'vr',opened:true,note:'x'.repeat(300)})).status,413);
+    assert.equal((await post({page:'vr',opened:true},'https://unrelated.example')).status,403);assert.equal((await post({page:'vr',opened:true},null)).status,403);
+    assert.equal((await read()).status,401);assert.equal((await read('wrong')).status,401);
+    await new Promise(r=>server.close(r));await start();
+    const {visits}=await (await read('secret-key')).json(),day=new Date(Date.now()+3*3600e3).toISOString().slice(0,10);
+    assert.deepEqual(visits,[{day,page:'phone',opened:2,seconds:120},{day,page:'vr',opened:1,seconds:0}]);
+    for(let i=0;i<300;i++)await post({page:'vr',seconds:1});assert.equal((await post({page:'vr',seconds:1})).status,429);
+  }finally{await new Promise(r=>server.close(r));await rm(dir,{recursive:true,force:true});}
+});
+test('the image of the server holds every file that the server needs',async()=>{
+  const docker=await readFile(new URL('./Dockerfile',import.meta.url),'utf8'),code=await readFile(new URL('./comments.mjs',import.meta.url),'utf8');
+  for(const [,file] of code.matchAll(/from '\.\/([\w-]+\.mjs)'/g))assert.ok(docker.includes('server/'+file),file);
+});

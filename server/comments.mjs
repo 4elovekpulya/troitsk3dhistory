@@ -2,6 +2,7 @@ import http from 'node:http';
 import {photoStore} from './photos.mjs';
 import {mapSuggestionStore} from './map-edits.mjs';
 import {modelSuggestionStore} from './models.mjs';
+import {visitStore} from './visits.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import {mkdirSync,readFileSync} from 'node:fs';
 import {dirname,resolve} from 'node:path';
@@ -20,6 +21,7 @@ export function createCommentsServer({database=resolve(root,'.local/comments.sql
   const photos=photoStore(db,world,{quotaBytes:photoQuotaBytes,uploadLimit:photoUploadLimit});
   const suggestions=mapSuggestionStore(db,{ownerKey:mapSuggestionsKey});
   const models=modelSuggestionStore(db,world,{ownerKey:modelSuggestionsKey??mapSuggestionsKey,quotaBytes:modelQuotaBytes,uploadLimit:modelUploadLimit,maxFileBytes:modelMaxFileBytes});
+  const visits=visitStore(db,{ownerKey:mapSuggestionsKey});
   const buildings=new Set(world.buildings.map(b=>'building:'+b.id)),rates=new Map();
   const allowed=new Set(origins),row=r=>({id:r.id,placeId:r.place_id,author:r.author,body:r.body,year:r.year,createdAt:r.created_at,sequence:r.sequence});
   function validPlace(id) {
@@ -43,6 +45,7 @@ export function createCommentsServer({database=resolve(root,'.local/comments.sql
     if(url.pathname==='/api/comments/health'&&req.method==='GET'){send(res,200,{ok:true});return;}
     try {
       if(await models(req,res,url,send,trustProxy?String(req.headers['x-forwarded-for']??req.socket.remoteAddress).split(',')[0].trim():req.socket.remoteAddress))return;
+      if(await visits(req,res,url,send,trustProxy?String(req.headers['x-forwarded-for']??req.socket.remoteAddress).split(',')[0].trim():req.socket.remoteAddress))return;
       if(await suggestions(req,res,url,send,trustProxy?String(req.headers['x-forwarded-for']??req.socket.remoteAddress).split(',')[0].trim():req.socket.remoteAddress))return;
       if(await photos(req,res,url,send,trustProxy?String(req.headers['x-forwarded-for']??req.socket.remoteAddress).split(',')[0].trim():req.socket.remoteAddress))return;
       if(url.pathname!=='/api/comments'){send(res,404,{error:'Not found'});return;}

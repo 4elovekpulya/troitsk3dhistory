@@ -51,6 +51,7 @@ import {climateControls} from './ui/climate-controls';
 import {loadReferences} from './research-references';
 import {loadSurfaceTextures} from './environment/materials';
 import {phone,sharpness,viewAngle} from './phone/device';
+import {countVisit} from './app/visits';
 import {flightHeight,type Mode} from './phone/drive';
 import {PhoneControls,phoneMenu} from './phone/controls';
 import {forgetCanvases,smallTextures} from './phone/textures';
@@ -63,6 +64,7 @@ import {loadVehicles} from './environment/vehicles';
 const $=<T extends HTMLElement>(selector:string)=>document.querySelector<T>(selector)!;
 let toastTimer:ReturnType<typeof setTimeout>;
 if(phone)document.documentElement.classList.add('on-phone');
+countVisit(phone?'phone':'computer');
 /** The walk begins when this much around it stands. */
 const FIRST=phone?150:NEAR;
 const loading=new LoadingScreen(),cover=new TransitionCover();

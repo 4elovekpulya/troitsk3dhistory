@@ -13,6 +13,7 @@ import {DEFAULT_YEAR,type Point,type Year} from '../world/types';
 import {MARGIN,NEAR} from '../world/world';
 import {Headset,headsetPresent} from './headset';
 import {linkTo,placeOf,within} from '../app/link';
+import {countVisit} from '../app/visits';
 import {Screen} from './screen';
 import {Walk} from './walk';
 
@@ -21,6 +22,8 @@ const $=<T extends HTMLElement>(selector:string)=>document.querySelector<T>(sele
 const show=(state:'absent'|'loading'|'ready'|'walking')=>{document.body.dataset.state=state;};
 const complain=(text:string)=>{$('#vr-trouble').textContent=text;$('#vr-trouble').hidden=!text;};
 let walk:Walk|undefined;
+// The controllers of a headset are not keys of the page.
+countVisit('vr',()=>document.body.dataset.state==='walking'&&!!walk?.view.inside);
 
 /** The same city, files and light as on the ordinary page; only the visitor is another one. */
 async function load(){

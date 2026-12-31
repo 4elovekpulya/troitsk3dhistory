@@ -1,6 +1,9 @@
 import '../ui/shared.css';
 import './style.css';
+import {countVisit} from '../app/visits';
+import {phone} from '../phone/device';
 import {photosEndpoint,photosRequest,type PhotoReference} from './client';
+countVisit(phone?'phone':'computer');
 const list=document.querySelector('#photo-collection')!,status=document.querySelector('#collection-status')!,filter=document.querySelector<HTMLSelectElement>('#photo-filter')!,more=document.querySelector<HTMLButtonElement>('#collection-more')!;let next:number|null=null,generation=0;
 function append(r:PhotoReference){
  const article=document.createElement('article'),title=document.createElement('h2'),note=document.createElement('p'),info=document.createElement('p'),pair=document.createElement('div');pair.className='photo-pair';title.textContent=`Фото · ${r.photoYear}`;note.textContent=r.note;info.textContent=`Игра · ${r.capture.gameYear} · X ${r.capture.position[0].toFixed(1)}, Z ${r.capture.position[2].toFixed(1)} · ${new Date(r.createdAt).toLocaleString('ru-RU')}`;
